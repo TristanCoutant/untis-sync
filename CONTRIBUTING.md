@@ -1,10 +1,9 @@
 # Contributing
 
-Thanks for helping! Issues and pull requests are welcome in English or German / auf Deutsch oder Englisch.
-
+Thanks for helping! Issues and pull requests are welcome.
 ## Without programming
 
-- Try a target with your own account and tell us in the matching issue what worked and what did not.
+- Try a target with your own account and tell in the matching issue what worked and what did not.
 - Improve the tutorial where you got stuck.
 
 **Never post** passwords, keys, `.env`, `.ics` files or real names of teachers and students. Replace them
