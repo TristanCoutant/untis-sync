@@ -188,6 +188,7 @@ In Teil 4 von `.env` gibt es weitere Einstellungen, z. B. für Pausen und die Ze
 | Windows | in der Aufgabenplanung eine Aufgabe anlegen, die `scripts\run-windows.cmd` startet |
 | Linux, macOS | cron: `0 */3 * * * /pfad/zu/untis-sync/scripts/run.sh` (alle 3 Stunden) |
 | Linux-Server | die zwei Dateien in [`scripts/systemd`](../scripts/systemd) anpassen und nach `/etc/systemd/system/` kopieren, dann `systemctl enable --now untis-sync.timer` |
+| Docker | `mkdir -p out`, dann `docker compose up -d --build` (geht mit allem außer Google) |
 | Überall | `npm run daemon` laufen lassen |
 
 Bei Windows und cron steht die Ausgabe in `logs/sync.log`.

@@ -186,6 +186,7 @@ There are more settings in part 4 of `.env`, e.g. for breaks and the time zone.
 | Windows | in the Task Scheduler, create a task that starts `scripts\run-windows.cmd` |
 | Linux, macOS | cron: `0 */3 * * * /path/to/untis-sync/scripts/run.sh` (every 3 hours) |
 | Linux server | adapt the two files in [`scripts/systemd`](../scripts/systemd) and copy them to `/etc/systemd/system/`, then `systemctl enable --now untis-sync.timer` |
+| Docker | run `mkdir -p out`, then `docker compose up -d --build` (works with everything except Google) |
 | Any | leave `npm run daemon` running |
 
 With Windows and cron, the output goes to `logs/sync.log`.
