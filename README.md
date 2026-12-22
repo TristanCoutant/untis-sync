@@ -33,15 +33,24 @@ npm run dry-run          # shows what it would do
 npm run sync
 ```
 
+To run it every few hours you can use the Windows Task Scheduler, cron, systemd or Docker. The
+[tutorial](docs/tutorial.md#run-it-automatically) explains how.
+
 ## Notes
 
 - Lessons in a row become one event. With Google it is one event per subject.
 - Cancelled lessons are left out.
 - It only changes or deletes entries it made itself.
 - Your password is stored in `.env` on your computer. Don't share that file.
-- Schools with single sign-on don't work yet
-  ([#10](https://github.com/TristanCoutant/untis-sync/issues/10)).
 
-Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md).
+## Not working yet
+
+- Schools with single sign-on ([#10](https://github.com/TristanCoutant/untis-sync/issues/10))
+- Exams from WebUntis ([#8](https://github.com/TristanCoutant/untis-sync/issues/8))
+- Event texts in other languages than German ([#7](https://github.com/TristanCoutant/untis-sync/issues/7))
+- Google in Docker
+
+Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md). Thanks to
+[ShashwatSingh321](https://github.com/ShashwatSingh321) for the Docker files.
 
 MIT license. Not affiliated with Untis.
