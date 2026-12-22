@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Entrypoint for cron on Linux/macOS: one sync run, output goes to logs/sync.log.
 set -u
-cd "$(dirname "$0")" || exit 1
+cd "$(dirname "$0")/.." || exit 1
 
 mkdir -p logs
 LOG=logs/sync.log

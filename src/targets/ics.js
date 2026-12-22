@@ -121,7 +121,7 @@ async function publish({ config, log }) {
 function printSubscribeHint(files, { config, log }) {
     const base = config.ics.publicBaseUrl.replace(/\/+$/, '');
     if (!base) {
-        log.info('Import the .ics files into your calendar app, or put them online and subscribe (see docs/tutorial.md).');
+        log.info('Import the .ics files into your calendar app, or put them online and subscribe (see docs/tutorial.md#ics).');
         return;
     }
     for (const file of files) {

@@ -1,27 +1,32 @@
 # Anleitung
 
-[English version](tutorial.md)
+[In English](tutorial.md)
 
-1. [WebUntis verbinden](#1-webuntis-verbinden)
-2. [Ziel wählen](#2-ziel-wählen): [ics](#ics-tuta-apple-outlook-proton-thunderbird) ·
-   [google](#google) · [caldav](#caldav-nextcloud-icloud-fastmail) · [trello](#trello) · [todoist](#todoist)
-3. [Erster Lauf](#3-erster-lauf)
-4. [Automatisch laufen lassen](#4-automatisch-laufen-lassen)
-5. [Probleme](#5-probleme)
+Vier Schritte: **[1. Installieren](#1-installieren) → [2. WebUntis-Login](#2-webuntis-login) →
+[3. App auswählen](#3-app-auswählen) → [4. Starten](#4-starten)**
 
-## 1. WebUntis verbinden
+Danach: [automatisch laufen lassen](#automatisch-laufen-lassen) · [Probleme](#probleme)
 
-[Node.js](https://nodejs.org) 22 oder neuer installieren, dann:
+## 1. Installieren
 
-```bash
-git clone https://github.com/TristanCoutant/untis-sync.git
-cd untis-sync
-npm install
-cp .env.example .env
-```
+1. [Node.js](https://nodejs.org) installieren (Version 22 oder neuer).
+2. Auf der [Projektseite](https://github.com/TristanCoutant/untis-sync) auf **Code → Download ZIP** klicken
+   und die Datei entpacken.
+3. In diesem Ordner ein Terminal öffnen und eingeben:
 
-WebUntis im Browser öffnen und anmelden. Die Adresse sieht so aus:
-`https://SERVER/WebUntis/?school=SCHULE`. Diese Werte in `.env` eintragen:
+   ```bash
+   npm install
+   ```
+
+4. Die Datei `.env.example` kopieren und die Kopie `.env` nennen. Dort stehen alle deine Einstellungen.
+
+## 2. WebUntis-Login
+
+Im Browser bei WebUntis anmelden und die Adresse ansehen:
+
+`https://`**`example.webuntis.com`**`/WebUntis/?school=`**`deine-schule`**
+
+Beide Teile und deine Zugangsdaten in `.env` eintragen:
 
 ```ini
 WEBUNTIS_SERVER=example.webuntis.com
@@ -30,77 +35,118 @@ WEBUNTIS_USERNAME=dein.name
 WEBUNTIS_PASSWORD=dein_passwort
 ```
 
-`npm run login-check` muss `WebUntis login OK.` melden.
+Prüfen:
 
-## 2. Ziel wählen
+```bash
+npm run login-check
+```
 
-In `.env` bei `TARGET` einen oder mehrere Namen eintragen, z. B. `TARGET=ics,trello`, und die passenden
-Abschnitte ausfüllen.
+✅ Es erscheint `WebUntis login OK.`
 
-### ics (Tuta, Apple, Outlook, Proton, Thunderbird)
+## 3. App auswählen
 
-Braucht keine Schlüssel. `npm run sync` schreibt `out/stundenplan.ics` und `out/hausaufgaben.ics`. Zwei
-Möglichkeiten:
+| Ich benutze … | weiter bei |
+|---|---|
+| Tuta, Apple, Outlook, Proton, Thunderbird | [ics](#ics) – am einfachsten, ohne Schlüssel |
+| Google Kalender | [google](#google) |
+| Nextcloud, iCloud, Fastmail | [caldav](#caldav) |
+| Trello (nur Hausaufgaben) | [trello](#trello) |
+| Todoist (nur Hausaufgaben) | [todoist](#todoist) |
 
-**A) Einmal importieren.** In der Kalender-App einen leeren Kalender anlegen und die Datei importieren.
-Einfach, aktualisiert sich aber nicht.
+Bei mehreren Apps jeden Abschnitt machen und alle eintragen: `TARGET=ics,trello`
 
-**B) Abonnieren.** Die Dateien ins Internet stellen und ihre Adresse als Kalender abonnieren. Die App
-lädt sie dann selbst neu; wie oft, entscheidet die App.
+### ics
 
-- Tuta: **+ → Von URL**
-- Andere: nach „Kalender abonnieren“, „per URL hinzufügen“ oder „aus dem Internet“ suchen
+```ini
+TARGET=ics
+```
 
-> Wer die Adresse kennt, kann deinen Stundenplan mit Räumen und Lehrernamen lesen. Nimm eine lange, nicht
-> erratbare Adresse und nie ein öffentliches Repository.
+Das ist alles. [Schritt 4](#4-starten) erstellt im Ordner `out` zwei Dateien: `stundenplan.ics` und
+`hausaufgaben.ics`. So kommen sie in deinen Kalender:
 
-`ICS_PUBLISH_CMD` läuft nach jedem Sync im Ausgabeordner und kann die Dateien überallhin hochladen, z. B.
-`rsync -a ./ du@server:/var/www/langer-zufaelliger-pfad/`.
+- **Importieren:** in der App einen leeren Kalender anlegen und die Datei importieren. Geht schnell,
+  aktualisiert sich aber nie.
+- **Abonnieren:** die Dateien ins Internet stellen und der App die Adresse geben. Dann aktualisiert sich
+  alles von selbst. In Tuta: **+ → Von URL**.
 
-Ohne eigenen Webspace geht ein geheimer GitHub-Gist (nicht gelistet, aber auch nicht geschützt):
+> ⚠️ Wer die Adresse kennt, kann deinen Stundenplan lesen. Nimm eine lange, zufällige Adresse und nie ein
+> öffentliches Repository.
 
-1. `npm run sync` ausführen und auf [gist.github.com](https://gist.github.com) einen **geheimen** Gist mit
-   beiden Dateien anlegen. Der letzte Teil der Adresse ist die Gist-ID.
-2. Ein GitHub-Token erstellen, das nur Gists bearbeiten darf.
-3. In `.env`:
+<details>
+<summary><b>Kostenlos abonnieren mit einem geheimen GitHub-Gist</b></summary>
+
+<br>
+
+1. Schritt 4 einmal ausführen, damit es die zwei Dateien gibt.
+2. Auf [gist.github.com](https://gist.github.com) einen **geheimen** Gist mit beiden Dateien anlegen. Der
+   letzte Teil der Adresse ist die Gist-ID.
+3. Ein GitHub-Token erstellen, das nur Gists bearbeiten darf.
+4. In `.env` ergänzen:
 
    ```ini
    GIST_ID=deine-gist-id
    GIST_TOKEN=dein-token
    ICS_PUBLISH_CMD=node ../scripts/publish-gist.mjs
-   ICS_PUBLIC_BASE_URL=https://gist.githubusercontent.com/<name>/<gist-id>/raw
+   ICS_PUBLIC_BASE_URL=https://gist.githubusercontent.com/dein-name/deine-gist-id/raw
    ```
 
-4. Der nächste Sync lädt die Dateien hoch und zeigt die Adressen zum Abonnieren.
+5. `npm run sync` ausführen. Das lädt die Dateien hoch und zeigt die zwei Adressen für deine Kalender-App.
+
+</details>
+
+<details>
+<summary><b>Abonnieren mit eigenem Server</b></summary>
+
+<br>
+
+`ICS_PUBLISH_CMD` läuft nach jedem Sync im Ordner `out`. Jeder Befehl, der Dateien hochlädt, passt:
+
+```ini
+ICS_PUBLISH_CMD=rsync -a ./ du@server:/var/www/langer-zufaelliger-pfad/
+ICS_PUBLIC_BASE_URL=https://example.org/langer-zufaelliger-pfad
+```
+
+</details>
 
 ### google
 
 1. In der [Google Cloud Console](https://console.cloud.google.com) ein Projekt anlegen und die
-   **Google Calendar API** und die **Google Tasks API** aktivieren.
+   **Google Calendar API** und die **Google Tasks API** einschalten.
 2. Den OAuth-Zustimmungsbildschirm einrichten und dich selbst als Testnutzer eintragen.
-3. Einen OAuth-Client vom Typ **Desktop-App** erstellen, die JSON-Datei herunterladen und als
-   `credentials.json` im Projektordner speichern.
+3. Einen OAuth-Client vom Typ **Desktop-App** erstellen. Die JSON-Datei herunterladen und im Projektordner
+   als `credentials.json` speichern.
 4. In Google Kalender einen neuen, leeren Kalender anlegen.
-5. `npm run auth` ausführen und den angezeigten Link öffnen. Danach werden deine Kalender und
-   Aufgabenlisten aufgelistet.
-6. In `.env`:
+5. `npm run auth` ausführen und den angezeigten Link öffnen. Danach erscheinen die IDs deiner Kalender.
+6. Die ID des neuen Kalenders in `.env` eintragen:
 
    ```ini
-   GOOGLE_CALENDAR_ID=...@group.calendar.google.com
+   TARGET=google
+   GOOGLE_CALENDAR_ID=abc123@group.calendar.google.com
    GOOGLE_TASKS_LIST_ID=@default
    ```
 
-Kein Browser auf dem Rechner? Den Link woanders öffnen, die `http://localhost…`-Adresse kopieren, auf der
-du landest, und `npm run auth -- --code "<diese Adresse>"` ausführen.
+<details>
+<summary><b>Kein Browser auf diesem Computer?</b></summary>
 
-### caldav (Nextcloud, iCloud, Fastmail)
+<br>
 
-1. In den Sicherheitseinstellungen deines Kontos ein **App-Passwort** erstellen. Nicht das normale Passwort
-   verwenden.
-2. Einen neuen, leeren Kalender anlegen.
-3. In `.env`:
+Den Link auf einem anderen Gerät öffnen. Nach der Zustimmung landet der Browser auf einer Adresse, die mit
+`http://localhost` beginnt. Diese kopieren und eingeben:
+
+```bash
+npm run auth -- --code "hier die Adresse einfügen"
+```
+
+</details>
+
+### caldav
+
+1. In den Sicherheitseinstellungen deines Kontos ein **App-Passwort** erstellen.
+2. Einen neuen, leeren Kalender anlegen, zum Beispiel „Schule“.
+3. `.env` ausfüllen:
 
    ```ini
+   TARGET=caldav
    CALDAV_URL=https://cloud.example.org/remote.php/dav
    CALDAV_USERNAME=dein-benutzername
    CALDAV_PASSWORD=dein-app-passwort
@@ -109,61 +155,75 @@ du landest, und `npm run auth -- --code "<diese Adresse>"` ausführen.
 
    | Dienst | `CALDAV_URL` |
    |---|---|
-   | Nextcloud | `https://<dein Server>/remote.php/dav` |
+   | Nextcloud | `https://dein-server/remote.php/dav` |
    | iCloud | `https://caldav.icloud.com` |
    | Fastmail | `https://caldav.fastmail.com` |
-   | andere | siehe Hilfeseiten des Anbieters |
 
-4. `npm run list -- caldav` prüft die Anmeldung und zeigt die Kalendernamen.
+4. Mit `npm run list -- caldav` prüfen. Das zeigt die Namen deiner Kalender.
 
-Hausaufgaben werden ganztägige Termine im selben Kalender. Für echte Aufgaben `CALDAV_HOMEWORK_AS=tasks`
-setzen und, falls Aufgaben eine eigene Liste haben, `CALDAV_HOMEWORK_CALENDAR`.
+Hausaufgaben werden ganztägige Termine. Wenn du lieber echte Aufgaben möchtest: `CALDAV_HOMEWORK_AS=tasks`.
 
 ### trello
 
-1. Auf [trello.com/power-ups/admin](https://trello.com/power-ups/admin) ein Power-Up anlegen (Name egal)
-   und einen **API-Schlüssel** erzeugen. Daneben steht ein Link, um ein **Token** zu erstellen.
-2. Beides in `.env` als `TRELLO_KEY` und `TRELLO_TOKEN` eintragen.
-3. `npm run list -- trello` zeigt deine Boards. Die Zeile `TRELLO_LIST_ID=…` der gewünschten Liste
-   übernehmen und, falls die Karten ein Label bekommen sollen, eine Zeile `TRELLO_LABEL_ID=…`.
+1. Auf [trello.com/power-ups/admin](https://trello.com/power-ups/admin) ein Power-Up anlegen (Name egal) und
+   einen **API-Schlüssel** erzeugen. Der Link daneben erstellt ein **Token**.
+2. `.env` ausfüllen:
+
+   ```ini
+   TARGET=trello
+   TRELLO_KEY=dein-schluessel
+   TRELLO_TOKEN=dein-token
+   ```
+
+3. `npm run list -- trello` ausführen. Die Zeile `TRELLO_LIST_ID=…` der gewünschten Liste in `.env` kopieren,
+   ohne den Namen dahinter.
 
 ### todoist
 
-1. In Todoist unter **Einstellungen → Integrationen → Entwickler** das API-Token kopieren und als
-   `TODOIST_TOKEN` eintragen.
-2. Optional: `npm run list -- todoist` zeigt deine Projekte für `TODOIST_PROJECT_ID`. Ohne Angabe landen die
-   Aufgaben im Eingang.
+1. In Todoist **Einstellungen → Integrationen → Entwickler** öffnen und das API-Token kopieren.
+2. `.env` ausfüllen:
 
-## 3. Erster Lauf
+   ```ini
+   TARGET=todoist
+   TODOIST_TOKEN=dein-token
+   ```
+
+Die Aufgaben landen im Eingang. Für ein Projekt `npm run list -- todoist` ausführen und dessen
+`TODOIST_PROJECT_ID` kopieren.
+
+## 4. Starten
 
 ```bash
-npm run dry-run
-npm run sync
+npm run dry-run     # Vorschau, ändert nichts
+npm run sync        # jetzt richtig
 ```
 
-Der Probelauf (`dry-run`) zeigt, welche Einstellungen fehlen und was angelegt würde.
+✅ In der letzten Zeile steht `Sync finished.`
 
-## 4. Automatisch laufen lassen
+Weitere Einstellungen, zum Beispiel Pausenlänge oder Zeitzone, sind in Teil 4 von `.env` erklärt.
 
-- **Linux, systemd:** die zwei Dateien in [`examples/systemd`](../examples/systemd) anpassen, nach
-  `/etc/systemd/system/` kopieren und `systemctl enable --now untis-sync.timer` ausführen
-- **Linux/macOS, cron:** `0 */3 * * * /pfad/zu/untis-sync/run.sh`
-- **Windows:** in der Aufgabenplanung eine Aufgabe anlegen, die `run-windows.cmd` startet
-- **Überall:** `npm run daemon`
+## Automatisch laufen lassen
 
-`run.sh` und `run-windows.cmd` schreiben nach `logs/sync.log`.
+| System | So geht es |
+|---|---|
+| Windows | in der Aufgabenplanung eine Aufgabe anlegen, die `scripts\run-windows.cmd` startet |
+| Linux, macOS | cron: `0 */3 * * * /pfad/zu/untis-sync/scripts/run.sh` (alle 3 Stunden) |
+| Linux-Server | die zwei Dateien in [`scripts/systemd`](../scripts/systemd) anpassen und nach `/etc/systemd/system/` kopieren, dann `systemctl enable --now untis-sync.timer` |
+| Überall | `npm run daemon` laufen lassen |
 
-## 5. Probleme
+Was passiert ist, steht in `logs/sync.log` (Windows und cron).
 
-| Meldung | Lösung |
+## Probleme
+
+| Du siehst | Das hilft |
 |---|---|
 | `Settings missing for …` | die genannten Einstellungen in `.env` ausfüllen |
-| WebUntis-Login klappt nicht | Schulname und Server in der Adresszeile prüfen; Konten nur mit Single Sign-on gehen noch nicht |
-| `Homework could not be read` | deine Schule nutzt es vielleicht nicht: `SYNC_HOMEWORK=false` |
-| Google: `invalid_grant` | `npm run auth` erneut ausführen. Solange der Zustimmungsbildschirm auf „Test“ steht, beendet Google die Anmeldung nach 7 Tagen |
-| CalDAV: `Invalid credentials` | App-Passwort verwenden |
-| Trello/Todoist: `HTTP 401` | Schlüssel oder Token ist falsch oder wurde widerrufen |
+| WebUntis-Login klappt nicht | Server und Schule aus [Schritt 2](#2-webuntis-login) prüfen. Single Sign-on geht noch nicht |
+| `Homework could not be read` | falls deine Schule keine Hausaufgaben in WebUntis nutzt: `SYNC_HOMEWORK=false` |
+| `invalid_grant` (Google) | `npm run auth` erneut ausführen. Solange dein Google-Projekt auf „Test“ steht, endet die Anmeldung nach 7 Tagen |
+| `Invalid credentials` (CalDAV) | ein App-Passwort verwenden |
+| `HTTP 401` (Trello, Todoist) | Schlüssel oder Token ist falsch oder nicht mehr gültig |
 | Falsche Uhrzeiten | `CALENDAR_TIMEZONE` setzen |
 
-Geht immer noch nicht? [Issue öffnen](https://github.com/TristanCoutant/untis-sync/issues/new/choose), aber
-vorher Namen, Passwörter und Schlüssel aus der Ausgabe entfernen.
+Etwas anderes? [Issue öffnen](https://github.com/TristanCoutant/untis-sync/issues/new/choose). Vorher Namen,
+Passwörter und Schlüssel entfernen.
