@@ -4,10 +4,10 @@
 
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { localToUtc, pad } from './utils/dates.js';
 
 const CRLF = '\r\n';
 
-// Europe/Berlin, no DST table lookup needed beyond this rule set.
 const BERLIN_VTIMEZONE = [
     'BEGIN:VTIMEZONE',
     'TZID:Europe/Berlin',
@@ -52,8 +52,7 @@ export function buildCalendar({ calendarName, timezone = 'Europe/Berlin', events
 
     const stamp = toUtcStamp(new Date());
     for (const event of events) {
-        const body = eventLines(event, { timezone, useTzid, stamp });
-        if (body) lines.push(...body);
+        lines.push(...eventLines(event, { timezone, useTzid, stamp }));
     }
 
     lines.push('END:VCALENDAR');
@@ -67,119 +66,44 @@ export function writeCalendarFile(path, calendar) {
 }
 
 function eventLines(event, { timezone, useTzid, stamp }) {
-    const summary = escapeText(event.summary ?? event.title ?? '');
+    const type = event.todo ? 'VTODO' : 'VEVENT';
+    const time = (name, date) =>
+        useTzid ? `${name};TZID=${timezone}:${formatTime(date)}` : `${name}:${toUtcStamp(localToUtc(date, timezone))}`;
+
+    let when;
+    let status = ['STATUS:CONFIRMED', 'TRANSP:OPAQUE'];
     if (event.todo) {
-        return [
-            'BEGIN:VTODO',
-            `UID:${event.uid}`,
-            `DTSTAMP:${stamp}`,
-            `DUE;VALUE=DATE:${formatDate(event.start)}`,
-            `SUMMARY:${summary}`,
-            ...optional('DESCRIPTION', event.description),
-            ...optional('X-UNTIS-SYNC-HASH', event.hash),
-            'STATUS:NEEDS-ACTION',
-            'END:VTODO'
-        ];
+        when = [`DUE;VALUE=DATE:${formatDate(event.start)}`];
+        status = ['STATUS:NEEDS-ACTION'];
+    } else if (event.allDay) {
+        when = [`DTSTART;VALUE=DATE:${formatDate(event.start)}`, `DTEND;VALUE=DATE:${formatDate(event.end)}`];
+        status = ['TRANSP:TRANSPARENT', 'STATUS:CONFIRMED'];
+    } else {
+        if (formatTime(event.start) >= formatTime(event.end)) return [];
+        when = [time('DTSTART', event.start), time('DTEND', event.end)];
     }
-    if (event.allDay) {
-        const start = formatDate(event.start);
-        const end = formatDate(event.end);
-        return [
-            'BEGIN:VEVENT',
-            `UID:${event.uid}`,
-            `DTSTAMP:${stamp}`,
-            `DTSTART;VALUE=DATE:${start}`,
-            `DTEND;VALUE=DATE:${end}`,
-            `SUMMARY:${summary}`,
-            ...optional('DESCRIPTION', event.description),
-            ...optional('LOCATION', event.location),
-            ...optional('X-UNTIS-SYNC-HASH', event.hash),
-            'TRANSP:TRANSPARENT',
-            'STATUS:CONFIRMED',
-            'END:VEVENT'
-        ];
-    }
-
-    const start = formatLocal(event.start);
-    const end = formatLocal(event.end);
-    if (start >= end) return null;
-
-    const dtStart = useTzid
-        ? `DTSTART;TZID=${timezone}:${start}`
-        : `DTSTART:${toUtcStamp(localToUtc(event.start, timezone))}`;
-    const dtEnd = useTzid
-        ? `DTEND;TZID=${timezone}:${end}`
-        : `DTEND:${toUtcStamp(localToUtc(event.end, timezone))}`;
 
     return [
-        'BEGIN:VEVENT',
+        `BEGIN:${type}`,
         `UID:${event.uid}`,
         `DTSTAMP:${stamp}`,
-        dtStart,
-        dtEnd,
-        `SUMMARY:${summary}`,
+        ...when,
+        `SUMMARY:${escapeText(event.summary ?? event.title)}`,
         ...optional('DESCRIPTION', event.description),
         ...optional('LOCATION', event.location),
         ...optional('X-UNTIS-SYNC-HASH', event.hash),
-        'STATUS:CONFIRMED',
-        'TRANSP:OPAQUE',
-        'END:VEVENT'
+        ...status,
+        `END:${type}`
     ];
 }
 
-function optional(name, value) {
-    if (!value) return [];
-    return [`${name}:${escapeText(value)}`];
-}
+const optional = (name, value) => (value ? [`${name}:${escapeText(value)}`] : []);
 
-// [year, month, day, hour, minute] -> 20261026T075500
-function formatLocal([y, m, d, hh, mm]) {
-    return `${y}${pad(m)}${pad(d)}T${pad(hh)}${pad(mm)}00`;
-}
+const formatDate = ([y, m, d]) => `${y}${pad(m)}${pad(d)}`;
+const formatTime = ([y, m, d, hh, mm]) => `${formatDate([y, m, d])}T${pad(hh)}${pad(mm)}00`;
+const toUtcStamp = (date) => `${date.toISOString().slice(0, 19).replace(/[-:]/g, '')}Z`;
 
-function formatDate([y, m, d]) {
-    return `${y}${pad(m)}${pad(d)}`;
-}
-
-function toUtcStamp(date) {
-    return (
-        `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}` +
-        `T${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())}Z`
-    );
-}
-
-const pad = (n) => String(n).padStart(2, '0');
-
-export function localToUtc([y, m, d, hh, mm], timezone) {
-    const guess = Date.UTC(y, m - 1, d, hh, mm);
-    const offset = tzOffsetMs(new Date(guess), timezone);
-    return new Date(guess - offset);
-}
-
-function tzOffsetMs(date, timezone) {
-    const dtf = new Intl.DateTimeFormat('en-US', {
-        timeZone: timezone,
-        hour12: false,
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-    });
-    const parts = Object.fromEntries(dtf.formatToParts(date).map((p) => [p.type, p.value]));
-    const asUtc = Date.UTC(
-        Number(parts.year),
-        Number(parts.month) - 1,
-        Number(parts.day),
-        Number(parts.hour === '24' ? '00' : parts.hour),
-        Number(parts.minute),
-        Number(parts.second)
-    );
-    return asUtc - date.getTime();
-}
-
-export function escapeText(value) {
+function escapeText(value) {
     return String(value ?? '')
         .replace(/\\/g, '\\\\')
         .replace(/;/g, '\\;')

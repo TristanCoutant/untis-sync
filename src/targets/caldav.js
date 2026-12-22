@@ -1,10 +1,9 @@
 // Timetable and homework -> any CalDAV server (Nextcloud, iCloud, Fastmail, ...).
 import { createHash } from 'node:crypto';
 import { buildCalendar } from '../ics.js';
-import { buildBlocks } from '../utils/eventMerger.js';
-import { mapBlockToEvent } from '../utils/eventMapper.js';
+import { buildBlocks, mapBlockToEvent } from '../utils/blocks.js';
+import { localDay } from '../utils/dates.js';
 import { mapHomeworkToEvents } from '../utils/homework.js';
-import { dayOf, localDay } from './shared.js';
 
 export default {
     name: 'caldav',
@@ -105,9 +104,9 @@ export async function syncCollection(client, calendar, job, { timezone, dryRun, 
         }
     }
 
-    // An empty answer is usually a failed fetch: never empty the calendar then.
+    // An empty answer is usually a failed fetch, so don't delete anything then.
     if (job.received === 0) {
-        log.warn(`${job.label}: WebUntis returned nothing; skipping deletions to protect the calendar.`);
+        log.warn(`${job.label}: WebUntis returned nothing; nothing deleted.`);
         return { inserted, updated, deleted, total: 0 };
     }
     const wanted = new Set(job.events.map((event) => event.uid));

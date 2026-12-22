@@ -3,16 +3,15 @@
 // Those entries are only ever created, never changed or deleted afterwards, so
 // your own edits always win. A marker in the description identifies entries from
 // earlier runs.
+import { isoDay, localDay } from '../utils/dates.js';
 import { mapHomeworkToEvents } from '../utils/homework.js';
 
 const MARKER = /untis-sync: (hw-\d+)/;
 const MAX_RETRIES = 4;
 
-const pad = (n) => String(n).padStart(2, '0');
 const normalize = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
-export const localDay = (date, timezone) => new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(date);
-export const dayOf = ({ start: [y, m, d] }) => `${y}-${pad(m)}-${pad(d)}`;
+export const dayOf = (event) => isoDay(event.start);
 export const markerOf = (event) => `untis-sync: ${event.uid.split('@')[0]}`;
 export const readMarker = (text) => MARKER.exec(text || '')?.[0] ?? null;
 

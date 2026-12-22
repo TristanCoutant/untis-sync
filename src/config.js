@@ -6,30 +6,16 @@ const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 function parseDotEnv(content) {
     const out = {};
-    for (const rawLine of content.split('\n')) {
-        const line = rawLine.trim();
-        if (!line || line.startsWith('#')) continue;
-        const eq = line.indexOf('=');
-        if (eq === -1) continue;
-        const key = line.slice(0, eq).trim();
-        let value = line.slice(eq + 1).trim();
-        if (
-            (value.startsWith('"') && value.endsWith('"')) ||
-            (value.startsWith("'") && value.endsWith("'"))
-        ) {
-            value = value.slice(1, -1);
-        }
-        out[key] = value;
+    for (const line of content.split('\n')) {
+        const match = /^\s*([^#=\s][^=]*?)\s*=\s*(.*?)\s*$/.exec(line);
+        if (match) out[match[1]] = match[2].replace(/^(["'])(.*)\1$/, '$2');
     }
     return out;
 }
 
-function loadEnvFile(path) {
-    if (!existsSync(path)) return {};
-    return parseDotEnv(readFileSync(path, 'utf8'));
-}
+const loadEnvFile = (path) => (existsSync(path) ? parseDotEnv(readFileSync(path, 'utf8')) : {});
 
-// Precedence: real environment vars > project .env > XDG config .env
+// Order: environment variables, .env in this folder, ~/.config/untis-sync/.env
 const homeDir = process.env.HOME || process.env.USERPROFILE || '';
 const xdgConfig = process.env.XDG_CONFIG_HOME || resolve(homeDir, '.config');
 const fileEnv = {
@@ -49,6 +35,7 @@ export function resolvePath(value, fallback) {
     return resolve(projectRoot, path);
 }
 
+const isOn = (name) => get(name, 'true') !== 'false';
 const list = (name) =>
     get(name, '')
         .split(',')
@@ -70,11 +57,9 @@ export const config = {
         homeworkFile: get('ICS_HOMEWORK_FILE', 'hausaufgaben.ics'),
         lessonCalendarName: get('ICS_CALENDAR_NAME', 'Stundenplan'),
         homeworkCalendarName: get('ICS_HOMEWORK_CALENDAR_NAME', 'Hausaufgaben'),
-        // Optional public base URL (e.g. https://example.org/untis) that Tuta
-        // subscribes to; only used to print the URLs in the log.
+        // Only used to print the links in the log.
         publicBaseUrl: get('ICS_PUBLIC_BASE_URL', ''),
-        // Optional shell command run inside ICS_OUT_DIR after writing, e.g.
-        //   git add -A && git commit -m sync && git push
+        // Runs in ICS_OUT_DIR after writing the files.
         publishCmd: get('ICS_PUBLISH_CMD', ''),
         refreshHours: Number(get('ICS_REFRESH_HOURS', '6'))
     },
@@ -117,23 +102,17 @@ export const config = {
     },
     behavior: {
         timezone: get('CALENDAR_TIMEZONE', 'Europe/Berlin'),
-        // 'year' = sync everything WebUntis has for the current school year.
-        // 'window' = only the rolling daysBack/daysAhead window.
+        // 'year' = the whole school year, 'window' = daysBack/daysAhead around today.
         scope: get('SYNC_SCOPE', 'year'),
         daysBack: Number(get('SYNC_DAYS_BACK', '0')),
         daysAhead: Number(get('SYNC_DAYS_AHEAD', '14')),
-        // When true, lessons that already happened are never pruned from the
-        // calendar (keeps a history). Set KEEP_PAST_LESSONS=false to disable.
-        keepPastLessons: get('KEEP_PAST_LESSONS', 'true') !== 'false',
-        // When true, homework tasks whose due date already passed are kept too.
-        keepPastTasks: get('KEEP_PAST_TASKS', 'true') !== 'false',
-        syncCalendar: get('SYNC_CALENDAR', 'true') !== 'false',
-        // Each target decides what homework becomes: events, tasks or cards.
-        syncHomework: get('SYNC_HOMEWORK', get('SYNC_TASKS', 'true')) !== 'false',
-        // Breaks up to this length are swallowed into one block. Anything
-        // longer (free period, lunch break) starts a new block.
+        keepPastLessons: isOn('KEEP_PAST_LESSONS'),
+        keepPastTasks: isOn('KEEP_PAST_TASKS'),
+        syncCalendar: isOn('SYNC_CALENDAR'),
+        syncHomework: get('SYNC_HOMEWORK', get('SYNC_TASKS', 'true')) !== 'false', // SYNC_TASKS is the old name
+        // Longer breaks start a new event.
         mergeMaxGapMinutes: Number(get('MERGE_MAX_GAP_MINUTES', '20')),
-        // 'subjects' = block title lists the subjects, 'schule' = just "Schule".
+        // 'subjects' = list the subjects, 'schule' = just "Schule".
         blockTitle: get('BLOCK_TITLE', 'subjects'),
         tasksPrefix: get('TASKS_TITLE_PREFIX', 'HA: '),
         updateIntervalMinutes: Number(get('SYNC_INTERVAL_MINUTES', '60'))
@@ -141,12 +120,8 @@ export const config = {
 };
 
 export function requireUntisConfig() {
-    const missing = ['server', 'school', 'username', 'password'].filter(
-        (key) => !config.webuntis[key]
-    );
+    const missing = ['server', 'school', 'username', 'password'].filter((key) => !config.webuntis[key]);
     if (missing.length) {
-        throw new Error(
-            `Missing WebUntis settings: ${missing.join(', ')}. Fill them in your .env file.`
-        );
+        throw new Error(`Missing WebUntis settings: ${missing.join(', ')}. Fill them in your .env file.`);
     }
 }

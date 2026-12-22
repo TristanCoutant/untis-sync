@@ -1,7 +1,8 @@
 import { config } from './config.js';
 import { createLogger } from './logger.js';
 import { parseTargets } from './targets/index.js';
-import { fetchHomework, fetchTimetable, getSchoolYear, syncRange, withUntis, ymd } from './untis.js';
+import { fetchHomework, fetchTimetable, getSchoolYear, syncRange, withUntis } from './untis.js';
+import { ymd } from './utils/dates.js';
 
 const log = createLogger('sync');
 

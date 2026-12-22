@@ -4,8 +4,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { config, resolvePath } from '../src/config.js';
 import { buildCalendar } from '../src/ics.js';
-import { mapBlockToEvent } from '../src/utils/eventMapper.js';
-import { buildBlocks } from '../src/utils/eventMerger.js';
+import { buildBlocks, mapBlockToEvent } from '../src/utils/blocks.js';
 import { mapHomeworkToEvents } from '../src/utils/homework.js';
 import { homework, lessons } from './fixtures.js';
 

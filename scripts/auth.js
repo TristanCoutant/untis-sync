@@ -5,6 +5,7 @@ import { dirname } from 'node:path';
 import { google } from 'googleapis';
 import { config } from '../src/config.js';
 import { GOOGLE_SCOPES } from '../src/google/client.js';
+import googleTarget from '../src/targets/google.js';
 
 function loadClientCredentials() {
     let clientId = config.google.clientId;
@@ -50,7 +51,6 @@ async function main() {
 
     const code = pastedCode || (await waitForCode(port, state));
     const { tokens } = await oauth2.getToken(code);
-    oauth2.setCredentials(tokens);
 
     mkdirSync(dirname(config.google.tokenFile), { recursive: true });
     writeFileSync(
@@ -60,21 +60,8 @@ async function main() {
     );
     console.log(`\nSaved token to ${config.google.tokenFile}`);
 
-    const calendar = google.calendar({ version: 'v3', auth: oauth2 });
-    const { data: calendars } = await calendar.calendarList.list({ minAccessRole: 'writer', maxResults: 250 });
-    console.log('\nYour Google calendars:');
-    for (const item of calendars.items || []) {
-        console.log(`  - ${item.summary}   id=${item.id}`);
-    }
-    console.log('\nPut the desired id into GOOGLE_CALENDAR_ID (best: a separate, empty calendar).');
-
-    const tasks = google.tasks({ version: 'v1', auth: oauth2 });
-    const { data } = await tasks.tasklists.list({ maxResults: 100 });
-    console.log('\nYour Google Tasks lists:');
-    for (const list of data.items || []) {
-        console.log(`  - ${list.title}   id=${list.id}`);
-    }
-    console.log('\nPut the desired id into GOOGLE_TASKS_LIST_ID (use "@default" for the default list).');
+    console.log('\nPut the ids you want into .env (best: a separate, empty calendar):\n');
+    await googleTarget.list({ config, log: { info: (line) => console.log(line) } });
 }
 
 function extractCode(input) {

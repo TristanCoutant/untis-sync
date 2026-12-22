@@ -1,7 +1,7 @@
 // Homework -> one Trello card each. Archived cards count as known, so homework
 // you archived does not come back.
-import { localToUtc } from '../ics.js';
-import { createMissing, dayOf, localDay, markerOf, openHomework, requestJson } from './shared.js';
+import { localDay, localToUtc } from '../utils/dates.js';
+import { createMissing, markerOf, openHomework, requestJson } from './shared.js';
 
 const API = 'https://api.trello.com/1';
 

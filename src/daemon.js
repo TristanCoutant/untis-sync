@@ -1,33 +1,19 @@
+// Starts a sync every SYNC_INTERVAL_MINUTES.
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { config } from './config.js';
 import { createLogger } from './logger.js';
 
 const log = createLogger('daemon');
+const minutes = config.behavior.updateIntervalMinutes;
 
-async function runOnce() {
-    const { spawn } = await import('node:child_process');
-    const child = spawn(process.execPath, ['src/sync.js'], {
-        cwd: config.projectRoot,
-        stdio: 'inherit'
-    });
-    await new Promise((resolve) => child.on('exit', resolve));
-}
-
-async function main() {
-    const intervalMs = config.behavior.updateIntervalMinutes * 60 * 1000;
-    log.info(`Daemon started; syncing every ${config.behavior.updateIntervalMinutes} minutes.`);
-
-    for (;;) {
-        try {
-            await runOnce();
-        } catch (error) {
-            log.error(error.stack || error.message);
-        }
-        log.info(`Next run in ${config.behavior.updateIntervalMinutes} minutes.`);
-        await new Promise((r) => setTimeout(r, intervalMs));
+for (;;) {
+    try {
+        await once(spawn(process.execPath, ['src/sync.js'], { cwd: config.projectRoot, stdio: 'inherit' }), 'exit');
+    } catch (error) {
+        log.error(error.message);
     }
+    log.info(`Next run in ${minutes} minutes.`);
+    await sleep(minutes * 60 * 1000);
 }
-
-main().catch((error) => {
-    log.error(error.stack || error.message);
-    process.exit(1);
-});

@@ -1,116 +1,65 @@
 import { WebUntis } from 'webuntis';
 import { config, requireUntisConfig } from './config.js';
 
-export function untisDateToDate(value) {
-    const s = String(value).padStart(8, '0');
-    return new Date(
-        Number(s.slice(0, 4)),
-        Number(s.slice(4, 6)) - 1,
-        Number(s.slice(6, 8))
-    );
+function midnight(value, addDays = 0) {
+    const date = new Date(value);
+    date.setDate(date.getDate() + addDays);
+    date.setHours(0, 0, 0, 0);
+    return date;
 }
 
-export function formatUntisDate(date) {
-    const y = date.getFullYear();
-    const m = String(date.getMonth() + 1).padStart(2, '0');
-    const d = String(date.getDate()).padStart(2, '0');
-    return `${y}${m}${d}`;
-}
-
-export function ymd(date) {
-    const y = date.getFullYear();
-    const m = String(date.getMonth() + 1).padStart(2, '0');
-    const d = String(date.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-}
+const toSchoolYear = ({ name, startDate, endDate }) => ({ name, start: midnight(startDate), end: midnight(endDate) });
 
 export function syncRange(now = new Date()) {
-    const start = new Date(now);
-    start.setDate(start.getDate() - config.behavior.daysBack);
-    start.setHours(0, 0, 0, 0);
-    const end = new Date(now);
-    end.setDate(end.getDate() + config.behavior.daysAhead);
-    end.setHours(0, 0, 0, 0);
-    return { start, end };
+    return { start: midnight(now, -config.behavior.daysBack), end: midnight(now, config.behavior.daysAhead) };
 }
 
 export async function getSchoolYear(untis) {
-    const sy = await untis.getCurrentSchoolyear();
-    const start = new Date(sy.startDate);
-    start.setHours(0, 0, 0, 0);
-    const end = new Date(sy.endDate);
-    end.setHours(0, 0, 0, 0);
-    return { name: sy.name, start, end };
+    return toSchoolYear(await untis.getCurrentSchoolyear());
 }
 
-export async function getSchoolYears(untis) {
+// WebUntis rejects a range that spans two school years, so ask for each one separately.
+async function splitBySchoolYear(untis, start, end) {
+    let years = [];
     try {
-        const years = await untis.getSchoolyears();
-        return (years || [])
-            .map((sy) => {
-                const start = new Date(sy.startDate);
-                start.setHours(0, 0, 0, 0);
-                const end = new Date(sy.endDate);
-                end.setHours(0, 0, 0, 0);
-                return { name: sy.name, start, end };
-            })
-            .sort((a, b) => a.start - b.start);
+        years = ((await untis.getSchoolyears()) || []).map(toSchoolYear).sort((a, b) => a.start - b.start);
     } catch {
-        return [];
+        // some schools don't allow this, then just try the whole range
     }
-}
-
-// WebUntis rejects a single range that spans two school years, so split the
-// requested window per school year. This keeps the window at a full 4 weeks
-// even right before the summer holidays.
-export async function splitBySchoolYear(untis, start, end) {
-    const years = await getSchoolYears(untis);
-    if (!years.length) return [{ start, end }];
-    const ranges = [];
-    for (const year of years) {
-        const s = new Date(Math.max(start.getTime(), year.start.getTime()));
-        const e = new Date(Math.min(end.getTime(), year.end.getTime()));
-        if (s <= e) ranges.push({ start: s, end: e, year: year.name });
-    }
+    const ranges = years
+        .map((year) => ({
+            start: new Date(Math.max(start, year.start)),
+            end: new Date(Math.min(end, year.end))
+        }))
+        .filter((range) => range.start <= range.end);
     return ranges.length ? ranges : [{ start, end }];
 }
 
 export async function withUntis(fn) {
     requireUntisConfig();
-    const untis = new WebUntis(
-        config.webuntis.school,
-        config.webuntis.username,
-        config.webuntis.password,
-        config.webuntis.server
-    );
+    const { school, username, password, server } = config.webuntis;
+    const untis = new WebUntis(school, username, password, server);
     await untis.login();
     try {
         return await fn(untis);
     } finally {
-        try {
-            await untis.logout();
-        } catch {
-            /* ignore logout errors */
-        }
+        await untis.logout().catch(() => {});
     }
 }
 
 export async function fetchTimetable(untis, start, end) {
-    const ranges = await splitBySchoolYear(untis, start, end);
     const lessons = [];
-    for (const r of ranges) {
-        const part = await untis.getOwnTimetableForRange(r.start, r.end);
-        if (part) lessons.push(...part);
+    for (const range of await splitBySchoolYear(untis, start, end)) {
+        lessons.push(...((await untis.getOwnTimetableForRange(range.start, range.end)) || []));
     }
     return lessons.filter((lesson) => lesson.code !== 'cancelled');
 }
 
 export async function fetchHomework(untis, start, end) {
-    const ranges = await splitBySchoolYear(untis, start, end);
     const homeworks = [];
     const lessons = [];
-    for (const r of ranges) {
-        const data = await untis.getHomeWorksFor(r.start, r.end);
+    for (const range of await splitBySchoolYear(untis, start, end)) {
+        const data = await untis.getHomeWorksFor(range.start, range.end);
         homeworks.push(...(data.homeworks || []));
         lessons.push(...(data.lessons || []));
     }
