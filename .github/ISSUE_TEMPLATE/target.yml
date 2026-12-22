@@ -1,5 +1,5 @@
-name: New target or idea
-description: Another app, service or feature / Neues Ziel oder Idee
+name: New app or idea
+description: Suggest an app or a feature
 labels: [enhancement]
 body:
   - type: textarea

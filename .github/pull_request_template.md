@@ -1,6 +1,6 @@
-## What changes and why
+What did you change and why?
 
 
-- [ ] `npm test` passes
-- [ ] no keys, real names or real timetable data in the code, tests or screenshots
-- [ ] tried with a real account (which target?):
+Did you try it with a real account? Which one?
+
+(Please run `npm test` and check that there are no keys or real names in it.)

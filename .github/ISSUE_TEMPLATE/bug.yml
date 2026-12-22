@@ -1,12 +1,11 @@
 name: Something does not work
-description: Report a problem / Fehler melden
+description: Report a problem
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        **Remove passwords, keys, links to your calendar and real names before you post.**
-        English or German is fine. / Deutsch oder Englisch.
+        Please remove passwords, keys, calendar links and real names first.
   - type: input
     id: target
     attributes:

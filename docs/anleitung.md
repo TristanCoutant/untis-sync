@@ -1,11 +1,6 @@
 # Anleitung
 
-[In English](tutorial.md)
-
-Vier Schritte: **[1. Installieren](#1-installieren) → [2. WebUntis-Login](#2-webuntis-login) →
-[3. App auswählen](#3-app-auswählen) → [4. Starten](#4-starten)**
-
-Danach: [automatisch laufen lassen](#automatisch-laufen-lassen) · [Probleme](#probleme)
+[English](tutorial.md)
 
 ## 1. Installieren
 
@@ -41,19 +36,19 @@ Prüfen:
 npm run login-check
 ```
 
-✅ Es erscheint `WebUntis login OK.`
+Dann sollte `WebUntis login OK.` erscheinen.
 
 ## 3. App auswählen
 
-| Ich benutze … | weiter bei |
+| App | Abschnitt |
 |---|---|
-| Tuta, Apple, Outlook, Proton, Thunderbird | [ics](#ics) – am einfachsten, ohne Schlüssel |
+| Tuta, Apple, Outlook, Proton, Thunderbird | [ics](#ics) (am einfachsten, ohne Schlüssel) |
 | Google Kalender | [google](#google) |
 | Nextcloud, iCloud, Fastmail | [caldav](#caldav) |
 | Trello (nur Hausaufgaben) | [trello](#trello) |
 | Todoist (nur Hausaufgaben) | [todoist](#todoist) |
 
-Bei mehreren Apps jeden Abschnitt machen und alle eintragen: `TARGET=ics,trello`
+Wenn du mehrere willst, jeden Abschnitt machen und alle eintragen: `TARGET=ics,trello`
 
 ### ics
 
@@ -61,21 +56,17 @@ Bei mehreren Apps jeden Abschnitt machen und alle eintragen: `TARGET=ics,trello`
 TARGET=ics
 ```
 
-Das ist alles. [Schritt 4](#4-starten) erstellt im Ordner `out` zwei Dateien: `stundenplan.ics` und
-`hausaufgaben.ics`. So kommen sie in deinen Kalender:
+Mehr brauchst du hier nicht. [Schritt 4](#4-starten) erstellt im Ordner `out` zwei Dateien: `stundenplan.ics` und
+`hausaufgaben.ics`.
 
-- **Importieren:** in der App einen leeren Kalender anlegen und die Datei importieren. Geht schnell,
-  aktualisiert sich aber nie.
-- **Abonnieren:** die Dateien ins Internet stellen und der App die Adresse geben. Dann aktualisiert sich
-  alles von selbst. In Tuta: **+ → Von URL**.
+Du kannst sie in einen leeren Kalender importieren. Das geht schnell, aktualisiert sich aber nicht. Damit sich
+der Kalender aktualisiert, stellst du die Dateien ins Internet und abonnierst die Adresse in deiner
+Kalender-App. In Tuta geht das über **+ → Von URL**.
 
-> ⚠️ Wer die Adresse kennt, kann deinen Stundenplan lesen. Nimm eine lange, zufällige Adresse und nie ein
+> Wer die Adresse kennt, kann deinen Stundenplan lesen. Nimm eine lange, zufällige Adresse und nie ein
 > öffentliches Repository.
 
-<details>
-<summary><b>Kostenlos abonnieren mit einem geheimen GitHub-Gist</b></summary>
-
-<br>
+#### Abonnieren mit einem geheimen GitHub-Gist (kostenlos)
 
 1. Schritt 4 einmal ausführen, damit es die zwei Dateien gibt.
 2. Auf [gist.github.com](https://gist.github.com) einen **geheimen** Gist mit beiden Dateien anlegen. Der
@@ -92,12 +83,7 @@ Das ist alles. [Schritt 4](#4-starten) erstellt im Ordner `out` zwei Dateien: `s
 
 5. `npm run sync` ausführen. Das lädt die Dateien hoch und zeigt die zwei Adressen für deine Kalender-App.
 
-</details>
-
-<details>
-<summary><b>Abonnieren mit eigenem Server</b></summary>
-
-<br>
+#### Abonnieren mit eigenem Server
 
 `ICS_PUBLISH_CMD` läuft nach jedem Sync im Ordner `out`. Jeder Befehl, der Dateien hochlädt, passt:
 
@@ -105,8 +91,6 @@ Das ist alles. [Schritt 4](#4-starten) erstellt im Ordner `out` zwei Dateien: `s
 ICS_PUBLISH_CMD=rsync -a ./ du@server:/var/www/langer-zufaelliger-pfad/
 ICS_PUBLIC_BASE_URL=https://example.org/langer-zufaelliger-pfad
 ```
-
-</details>
 
 ### google
 
@@ -125,10 +109,7 @@ ICS_PUBLIC_BASE_URL=https://example.org/langer-zufaelliger-pfad
    GOOGLE_TASKS_LIST_ID=@default
    ```
 
-<details>
-<summary><b>Kein Browser auf diesem Computer?</b></summary>
-
-<br>
+#### Kein Browser auf diesem Computer?
 
 Den Link auf einem anderen Gerät öffnen. Nach der Zustimmung landet der Browser auf einer Adresse, die mit
 `http://localhost` beginnt. Diese kopieren und eingeben:
@@ -136,8 +117,6 @@ Den Link auf einem anderen Gerät öffnen. Nach der Zustimmung landet der Browse
 ```bash
 npm run auth -- --code "hier die Adresse einfügen"
 ```
-
-</details>
 
 ### caldav
 
@@ -194,13 +173,13 @@ Die Aufgaben landen im Eingang. Für ein Projekt `npm run list -- todoist` ausf�
 ## 4. Starten
 
 ```bash
-npm run dry-run     # Vorschau, ändert nichts
-npm run sync        # jetzt richtig
+npm run dry-run     # zeigt nur, was passieren würde
+npm run sync
 ```
 
-✅ In der letzten Zeile steht `Sync finished.`
+Am Ende sollte `Sync finished.` stehen.
 
-Weitere Einstellungen, zum Beispiel Pausenlänge oder Zeitzone, sind in Teil 4 von `.env` erklärt.
+In Teil 4 von `.env` gibt es weitere Einstellungen, z. B. für Pausen und die Zeitzone.
 
 ## Automatisch laufen lassen
 
@@ -211,11 +190,11 @@ Weitere Einstellungen, zum Beispiel Pausenlänge oder Zeitzone, sind in Teil 4 v
 | Linux-Server | die zwei Dateien in [`scripts/systemd`](../scripts/systemd) anpassen und nach `/etc/systemd/system/` kopieren, dann `systemctl enable --now untis-sync.timer` |
 | Überall | `npm run daemon` laufen lassen |
 
-Was passiert ist, steht in `logs/sync.log` (Windows und cron).
+Bei Windows und cron steht die Ausgabe in `logs/sync.log`.
 
 ## Probleme
 
-| Du siehst | Das hilft |
+| Problem | Lösung |
 |---|---|
 | `Settings missing for …` | die genannten Einstellungen in `.env` ausfüllen |
 | WebUntis-Login klappt nicht | Server und Schule aus [Schritt 2](#2-webuntis-login) prüfen. Single Sign-on geht noch nicht |
@@ -225,5 +204,5 @@ Was passiert ist, steht in `logs/sync.log` (Windows und cron).
 | `HTTP 401` (Trello, Todoist) | Schlüssel oder Token ist falsch oder nicht mehr gültig |
 | Falsche Uhrzeiten | `CALENDAR_TIMEZONE` setzen |
 
-Etwas anderes? [Issue öffnen](https://github.com/TristanCoutant/untis-sync/issues/new/choose). Vorher Namen,
-Passwörter und Schlüssel entfernen.
+Bei anderen Problemen [ein Issue öffnen](https://github.com/TristanCoutant/untis-sync/issues/new/choose). Vorher
+Namen, Passwörter und Schlüssel entfernen.

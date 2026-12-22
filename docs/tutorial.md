@@ -1,11 +1,6 @@
 # Tutorial
 
-[Auf Deutsch](anleitung.md)
-
-Four steps: **[1. Install](#1-install) → [2. WebUntis login](#2-webuntis-login) →
-[3. Choose your app](#3-choose-your-app) → [4. Start](#4-start)**
-
-After that: [run it automatically](#run-it-automatically) · [problems](#problems)
+[Deutsch](anleitung.md)
 
 ## 1. Install
 
@@ -41,19 +36,19 @@ Check it:
 npm run login-check
 ```
 
-✅ It says `WebUntis login OK.`
+It should say `WebUntis login OK.`
 
 ## 3. Choose your app
 
-| I use … | go to |
+| App | Section |
 |---|---|
-| Tuta, Apple, Outlook, Proton, Thunderbird | [ics](#ics) – the easiest, no keys needed |
+| Tuta, Apple, Outlook, Proton, Thunderbird | [ics](#ics) (easiest, no keys needed) |
 | Google Calendar | [google](#google) |
 | Nextcloud, iCloud, Fastmail | [caldav](#caldav) |
 | Trello (homework only) | [trello](#trello) |
 | Todoist (homework only) | [todoist](#todoist) |
 
-For several apps, do each section and list them all: `TARGET=ics,trello`
+If you want several, do each section and list them all: `TARGET=ics,trello`
 
 ### ics
 
@@ -61,20 +56,16 @@ For several apps, do each section and list them all: `TARGET=ics,trello`
 TARGET=ics
 ```
 
-That is all. [Step 4](#4-start) creates two files in the folder `out`: `stundenplan.ics` (timetable) and
-`hausaufgaben.ics` (homework). There are two ways to get them into your calendar:
+That's all you need here. [Step 4](#4-start) creates two files in the folder `out`: `stundenplan.ics` (timetable) and
+`hausaufgaben.ics` (homework).
 
-- **Import:** create an empty calendar in your app and import the file. Quick, but it never updates.
-- **Subscribe:** put the files online and give your app the address. It then updates by itself.
-  In Tuta: **+ → From URL**.
+You can import them into an empty calendar. That's quick, but it won't update. To get updates, put the files
+online and subscribe to the address in your calendar app. In Tuta that's **+ → From URL**.
 
-> ⚠️ Anyone who knows the address can read your timetable. Use a long, random address and never a public
+> Anyone who knows the address can read your timetable. Use a long, random address and never a public
 > repository.
 
-<details>
-<summary><b>Subscribe for free with a secret GitHub gist</b></summary>
-
-<br>
+#### Subscribe with a secret GitHub gist (free)
 
 1. Do step 4 once so that the two files exist.
 2. On [gist.github.com](https://gist.github.com) create a **secret** gist with both files. The last part of
@@ -91,12 +82,7 @@ That is all. [Step 4](#4-start) creates two files in the folder `out`: `stundenp
 
 5. Run `npm run sync`. It uploads the files and prints the two addresses for your calendar app.
 
-</details>
-
-<details>
-<summary><b>Subscribe with your own server</b></summary>
-
-<br>
+#### Subscribe with your own server
 
 `ICS_PUBLISH_CMD` runs in the folder `out` after every sync. Use any command that uploads files:
 
@@ -104,8 +90,6 @@ That is all. [Step 4](#4-start) creates two files in the folder `out`: `stundenp
 ICS_PUBLISH_CMD=rsync -a ./ you@server:/var/www/some-long-random-path/
 ICS_PUBLIC_BASE_URL=https://example.org/some-long-random-path
 ```
-
-</details>
 
 ### google
 
@@ -124,10 +108,7 @@ ICS_PUBLIC_BASE_URL=https://example.org/some-long-random-path
    GOOGLE_TASKS_LIST_ID=@default
    ```
 
-<details>
-<summary><b>No browser on that computer?</b></summary>
-
-<br>
+#### No browser on that computer?
 
 Open the link on another device. After you agree, the browser ends up on an address that starts with
 `http://localhost`. Copy it and run:
@@ -135,8 +116,6 @@ Open the link on another device. After you agree, the browser ends up on an addr
 ```bash
 npm run auth -- --code "paste the address here"
 ```
-
-</details>
 
 ### caldav
 
@@ -192,13 +171,13 @@ Tasks go to your inbox. For a project, run `npm run list -- todoist` and copy it
 ## 4. Start
 
 ```bash
-npm run dry-run     # preview, changes nothing
-npm run sync        # the real thing
+npm run dry-run     # only shows what it would do
+npm run sync
 ```
 
-✅ The last line says `Sync finished.`
+At the end it should say `Sync finished.`
 
-More settings, such as the length of breaks or the time zone, are explained in part 4 of `.env`.
+There are more settings in part 4 of `.env`, e.g. for breaks and the time zone.
 
 ## Run it automatically
 
@@ -209,11 +188,11 @@ More settings, such as the length of breaks or the time zone, are explained in p
 | Linux server | adapt the two files in [`scripts/systemd`](../scripts/systemd) and copy them to `/etc/systemd/system/`, then `systemctl enable --now untis-sync.timer` |
 | Any | leave `npm run daemon` running |
 
-What happened is in `logs/sync.log` (Windows and cron).
+With Windows and cron, the output goes to `logs/sync.log`.
 
 ## Problems
 
-| You see | Do this |
+| Problem | Fix |
 |---|---|
 | `Settings missing for …` | fill in the settings it names in `.env` |
 | WebUntis login fails | check server and school from [step 2](#2-webuntis-login). Single sign-on does not work yet |
@@ -223,5 +202,5 @@ What happened is in `logs/sync.log` (Windows and cron).
 | `HTTP 401` (Trello, Todoist) | key or token is wrong or no longer valid |
 | Wrong times | set `CALENDAR_TIMEZONE` |
 
-Something else? [Open an issue](https://github.com/TristanCoutant/untis-sync/issues/new/choose). Remove names,
-passwords and keys first.
+If it's something else, [open an issue](https://github.com/TristanCoutant/untis-sync/issues/new/choose). Remove
+names, passwords and keys first.
