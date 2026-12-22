@@ -1,0 +1,17 @@
+# Copy to /etc/systemd/system/ and adjust User and the paths.
+[Unit]
+Description=Sync WebUntis to Tuta / Google Calendar
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=untis
+WorkingDirectory=/opt/untis-sync
+ExecStart=/usr/bin/node src/sync.js
+TimeoutStartSec=300
+NoNewPrivileges=yes
+ProtectSystem=strict
+PrivateTmp=yes
+ReadWritePaths=/opt/untis-sync/out
+

@@ -1,0 +1,24 @@
+{
+  "name": "untis-sync",
+  "version": "1.0.0",
+  "description": "Sync your WebUntis timetable and homework to Tuta Calendar (.ics) and/or Google Calendar and Google Tasks",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "sync": "node src/sync.js",
+    "dry-run": "node src/sync.js --dry-run",
+    "daemon": "node src/daemon.js",
+    "login-check": "node src/sync.js --check-login",
+    "auth": "node scripts/auth.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "webuntis": "^2.2.1"
+  },
+  "optionalDependencies": {
+    "googleapis": "^191.0.0"
+  }
+}

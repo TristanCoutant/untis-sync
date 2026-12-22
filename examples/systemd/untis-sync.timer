@@ -1,0 +1,11 @@
+# Enable with: systemctl enable --now untis-sync.timer
+[Unit]
+Description=Run untis-sync every 3 hours
+
+[Timer]
+OnCalendar=*-*-* 00/3:10:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

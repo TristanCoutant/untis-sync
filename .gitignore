@@ -1,0 +1,16 @@
+node_modules/
+
+# credentials
+.env
+.env.*
+!.env.example
+.gist-token
+token.json
+credentials.json
+client_secret*.json
+
+# personal timetable data and logs
+out/
+logs/
+*.ics
+*.log
