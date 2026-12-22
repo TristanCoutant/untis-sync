@@ -7,12 +7,13 @@ Get your **WebUntis** timetable and homework into the calendar and to-do app you
 | `TARGET` | Works with | Timetable | Homework | Tested |
 |---|---|---|---|---|
 | `ics` | Tuta, Apple, Outlook, Proton, Thunderbird and other apps that read `.ics` | events | all-day events | real account (Tuta) |
-| `trello` | Trello | – | cards | real account |
+| `trello` | Trello | – | cards | reading with a real account, creating cards simulated |
 | `caldav` | Nextcloud, iCloud, Fastmail and other CalDAV servers | events | all-day events or to-dos | against a Radicale server |
 | `google` | Google Calendar + Google Tasks | events | tasks | only against a simulated API |
 | `todoist` | Todoist | – | tasks | only against a simulated API |
 
-You can combine them: `TARGET=ics,trello`. Something you use is missing?
+You can combine them: `TARGET=ics,trello`. What still needs testing is listed
+under [`testing`](https://github.com/TristanCoutant/untis-sync/labels/testing). Something you use is missing?
 [Adding a target](CONTRIBUTING.md#add-a-target) takes one file.
 
 ## Quick start
