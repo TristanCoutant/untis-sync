@@ -1,7 +1,7 @@
 {
   "name": "untis-sync",
   "version": "1.0.0",
-  "description": "Sync your WebUntis timetable and homework to Tuta, Google, CalDAV, Trello, Todoist or any calendar app",
+  "description": "WebUntis timetable and homework in your calendar or to-do app",
   "license": "MIT",
   "type": "module",
   "private": true,
