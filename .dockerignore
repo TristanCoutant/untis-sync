@@ -1,0 +1,6 @@
+# Allow only what the image needs, so secrets are never sent to the build
+**
+!package.json
+!package-lock.json
+!src
+!scripts

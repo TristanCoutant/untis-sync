@@ -1,0 +1,8 @@
+services:
+  untis-sync:
+    build: .
+    env_file: .env
+    volumes:
+      - ./out:/app/out
+    init: true
+    restart: unless-stopped
