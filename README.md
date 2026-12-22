@@ -31,6 +31,4 @@ Never share your `.env`, your password is in there.
 Try an app that isn't tested yet and tell me if it works, or look at the
 [issues](https://github.com/TristanCoutant/untis-sync/issues). [How to help](CONTRIBUTING.md)
 
-Thanks to [ShashwatSingh321](https://github.com/ShashwatSingh321) for the Docker files.
-
 MIT license, not an official Untis project.
