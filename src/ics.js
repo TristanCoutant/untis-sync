@@ -1,9 +1,6 @@
 // Minimal iCalendar (RFC 5545) writer.
 //
-// Tuta has no API and no CalDAV, so the only ways in are:
-//   - importing an .ics file, or
-//   - subscribing to a public .ics URL ("+ -> From URL" in Tuta Calendar).
-// Both are fed by the files this module writes.
+// Used for the .ics files and for the single entries stored on a CalDAV server.
 
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -32,18 +29,23 @@ const BERLIN_VTIMEZONE = [
     'END:VTIMEZONE'
 ];
 
-export function buildCalendar({ calendarName, timezone = 'Europe/Berlin', events, refreshHours = 6 }) {
+// stored: one entry for a CalDAV server, which must not contain METHOD (RFC 4791).
+export function buildCalendar({ calendarName, timezone = 'Europe/Berlin', events, refreshHours = 6, stored = false }) {
     const lines = [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
-        'PRODID:-//untis-sync//Tuta//DE',
-        'CALSCALE:GREGORIAN',
-        'METHOD:PUBLISH',
-        `X-WR-CALNAME:${escapeText(calendarName)}`,
-        `X-WR-TIMEZONE:${timezone}`,
-        `REFRESH-INTERVAL;VALUE=DURATION:PT${refreshHours}H`,
-        `X-PUBLISHED-TTL:PT${refreshHours}H`
+        'PRODID:-//untis-sync//untis-sync//DE',
+        'CALSCALE:GREGORIAN'
     ];
+    if (!stored) {
+        lines.push(
+            'METHOD:PUBLISH',
+            `X-WR-CALNAME:${escapeText(calendarName)}`,
+            `X-WR-TIMEZONE:${timezone}`,
+            `REFRESH-INTERVAL;VALUE=DURATION:PT${refreshHours}H`,
+            `X-PUBLISHED-TTL:PT${refreshHours}H`
+        );
+    }
 
     const useTzid = timezone === 'Europe/Berlin';
     if (useTzid) lines.push(...BERLIN_VTIMEZONE);
@@ -66,6 +68,19 @@ export function writeCalendarFile(path, calendar) {
 
 function eventLines(event, { timezone, useTzid, stamp }) {
     const summary = escapeText(event.summary ?? event.title ?? '');
+    if (event.todo) {
+        return [
+            'BEGIN:VTODO',
+            `UID:${event.uid}`,
+            `DTSTAMP:${stamp}`,
+            `DUE;VALUE=DATE:${formatDate(event.start)}`,
+            `SUMMARY:${summary}`,
+            ...optional('DESCRIPTION', event.description),
+            ...optional('X-UNTIS-SYNC-HASH', event.hash),
+            'STATUS:NEEDS-ACTION',
+            'END:VTODO'
+        ];
+    }
     if (event.allDay) {
         const start = formatDate(event.start);
         const end = formatDate(event.end);
@@ -78,6 +93,7 @@ function eventLines(event, { timezone, useTzid, stamp }) {
             `SUMMARY:${summary}`,
             ...optional('DESCRIPTION', event.description),
             ...optional('LOCATION', event.location),
+            ...optional('X-UNTIS-SYNC-HASH', event.hash),
             'TRANSP:TRANSPARENT',
             'STATUS:CONFIRMED',
             'END:VEVENT'
@@ -104,6 +120,7 @@ function eventLines(event, { timezone, useTzid, stamp }) {
         `SUMMARY:${summary}`,
         ...optional('DESCRIPTION', event.description),
         ...optional('LOCATION', event.location),
+        ...optional('X-UNTIS-SYNC-HASH', event.hash),
         'STATUS:CONFIRMED',
         'TRANSP:OPAQUE',
         'END:VEVENT'

@@ -1,6 +1,6 @@
-import { config } from './config.js';
-import { ymd } from './untis.js';
-import { friendlySubject } from './utils/homework.js';
+import { config } from '../config.js';
+import { ymd } from '../untis.js';
+import { friendlySubject } from '../utils/homework.js';
 
 // Every managed task ends with "#<homework id>". Tasks without the "Ausgeteilt:"
 // line are not ours, even if their notes happen to end with "#12": treating them

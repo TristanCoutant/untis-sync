@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { google } from 'googleapis';
 import { config } from '../src/config.js';
-import { GOOGLE_SCOPES } from '../src/google.js';
+import { GOOGLE_SCOPES } from '../src/google/client.js';
 
 function loadClientCredentials() {
     let clientId = config.google.clientId;

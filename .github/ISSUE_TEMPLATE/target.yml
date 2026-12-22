@@ -1,0 +1,21 @@
+name: New target or idea
+description: Another app, service or feature / Neues Ziel oder Idee
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should untis-sync be able to do?
+    validations:
+      required: true
+  - type: input
+    id: api
+    attributes:
+      label: Link to the API documentation, if it is about a service
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - label: I can write the code
+        - label: I can test it with my account

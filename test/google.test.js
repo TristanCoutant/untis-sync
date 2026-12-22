@@ -1,8 +1,8 @@
 // Runs the Google sync against an in-memory stand-in for the two Google APIs.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { syncCalendar } from '../src/gcal.js';
-import { extractMarker, syncTasks } from '../src/gtasks.js';
+import { syncCalendar } from '../src/google/calendar.js';
+import { extractMarker, syncTasks } from '../src/google/tasks.js';
 import { homework, lessons, quiet } from './fixtures.js';
 
 function store(items = []) {

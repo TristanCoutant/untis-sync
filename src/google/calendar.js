@@ -1,7 +1,7 @@
-import { config } from './config.js';
-import { ymd } from './untis.js';
-import { mapLessonToEvent } from './utils/eventMapper.js';
-import { mergeConsecutiveEvents } from './utils/eventMerger.js';
+import { config } from '../config.js';
+import { ymd } from '../untis.js';
+import { mapLessonToEvent } from '../utils/eventMapper.js';
+import { mergeConsecutiveEvents } from '../utils/eventMerger.js';
 
 const SOURCE_TAG = 'untis-sync';
 const MAX_RETRIES = 5;

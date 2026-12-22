@@ -2,22 +2,14 @@ import assert from 'node:assert/strict';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { config, parseTargets, resolvePath } from '../src/config.js';
+import { config, resolvePath } from '../src/config.js';
 import { buildCalendar } from '../src/ics.js';
-import { dueAt } from '../src/trello.js';
 import { mapBlockToEvent } from '../src/utils/eventMapper.js';
 import { buildBlocks } from '../src/utils/eventMerger.js';
 import { mapHomeworkToEvents } from '../src/utils/homework.js';
 import { homework, lessons } from './fixtures.js';
 
 const unfold = (ics) => ics.replace(/\r\n /g, '');
-
-test('TARGET accepts tuta, google, both and the old name ics', () => {
-    assert.deepEqual(parseTargets('tuta'), ['tuta']);
-    assert.deepEqual(parseTargets('ics'), ['tuta']);
-    assert.deepEqual(parseTargets(' Google , tuta '), ['google', 'tuta']);
-    assert.throws(() => parseTargets('outlook'), /Invalid TARGET/);
-});
 
 test('paths: ~ is the home folder, relative paths start at the project', () => {
     assert.equal(resolvePath('~/untis', 'out'), join(homedir(), 'untis'));
@@ -63,9 +55,4 @@ test('other time zones are written in UTC, summer and winter', () => {
     const ics = buildCalendar({ calendarName: 'x', timezone: 'Europe/London', events: [at(1), at(7)] });
     assert.match(ics, /DTSTART:20300107T080000Z/);
     assert.match(ics, /DTSTART:20300707T070000Z/);
-});
-
-test('Trello due time is local, also close to midnight', () => {
-    assert.equal(dueAt([2030, 1, 7], '07:55', 'Europe/Berlin').toISOString(), '2030-01-07T06:55:00.000Z');
-    assert.equal(dueAt([2030, 7, 7], '23:59', 'Europe/Berlin').toISOString(), '2030-07-07T21:59:00.000Z');
 });

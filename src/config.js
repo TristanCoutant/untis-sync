@@ -49,24 +49,15 @@ export function resolvePath(value, fallback) {
     return resolve(projectRoot, path);
 }
 
-// TARGET is a comma-separated list: "tuta", "google" or "tuta,google".
-// "ics" is the older name for "tuta" and still works.
-export function parseTargets(value) {
-    const names = String(value)
+const list = (name) =>
+    get(name, '')
         .split(',')
-        .map((s) => s.trim().toLowerCase())
-        .filter(Boolean)
-        .map((s) => (s === 'ics' ? 'tuta' : s));
-    const unknown = names.filter((s) => s !== 'tuta' && s !== 'google');
-    if (unknown.length || !names.length) {
-        throw new Error(`Invalid TARGET "${value}". Use tuta, google or tuta,google.`);
-    }
-    return [...new Set(names)];
-}
+        .map((s) => s.trim())
+        .filter(Boolean);
 
 export const config = {
     projectRoot,
-    targets: parseTargets(get('TARGET') || 'tuta'),
+    target: get('TARGET') || 'ics',
     webuntis: {
         server: get('WEBUNTIS_SERVER'),
         school: get('WEBUNTIS_SCHOOL'),
@@ -93,17 +84,28 @@ export const config = {
         token: get('GIST_TOKEN', ''),
         tokenFile: resolvePath(get('GIST_TOKEN_FILE'), '.gist-token')
     },
-    // Optional: one Trello card per open homework entry. Off unless all three are set.
     trello: {
         key: get('TRELLO_KEY', ''),
         token: get('TRELLO_TOKEN', ''),
         listId: get('TRELLO_LIST_ID', ''),
         labelId: get('TRELLO_LABEL_ID', ''),
         dueTime: get('TRELLO_DUE_TIME', '07:55'),
-        ignoreSubjects: get('TRELLO_IGNORE_SUBJECTS', '')
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean)
+        ignoreSubjects: list('TRELLO_IGNORE_SUBJECTS')
+    },
+    todoist: {
+        token: get('TODOIST_TOKEN', ''),
+        projectId: get('TODOIST_PROJECT_ID', ''),
+        ignoreSubjects: list('TODOIST_IGNORE_SUBJECTS')
+    },
+    caldav: {
+        url: get('CALDAV_URL', ''),
+        username: get('CALDAV_USERNAME', ''),
+        password: get('CALDAV_PASSWORD', ''),
+        // Name or URL of the calendar.
+        calendar: get('CALDAV_CALENDAR', ''),
+        homeworkCalendar: get('CALDAV_HOMEWORK_CALENDAR', ''),
+        // 'events' = all-day events, 'tasks' = real to-dos (VTODO).
+        homeworkAs: get('CALDAV_HOMEWORK_AS', 'events')
     },
     google: {
         calendarId: get('GOOGLE_CALENDAR_ID'),
@@ -126,7 +128,7 @@ export const config = {
         // When true, homework tasks whose due date already passed are kept too.
         keepPastTasks: get('KEEP_PAST_TASKS', 'true') !== 'false',
         syncCalendar: get('SYNC_CALENDAR', 'true') !== 'false',
-        // Homework: all-day events for Tuta (it has no task list), Google Tasks for Google.
+        // Each target decides what homework becomes: events, tasks or cards.
         syncHomework: get('SYNC_HOMEWORK', get('SYNC_TASKS', 'true')) !== 'false',
         // Breaks up to this length are swallowed into one block. Anything
         // longer (free period, lunch break) starts a new block.
@@ -146,16 +148,5 @@ export function requireUntisConfig() {
         throw new Error(
             `Missing WebUntis settings: ${missing.join(', ')}. Fill them in your .env file.`
         );
-    }
-}
-
-export function requireGoogleConfig(needs) {
-    const missing = [];
-    if (needs.calendar && !config.google.calendarId) missing.push('GOOGLE_CALENDAR_ID');
-    if (!existsSync(config.google.tokenFile)) {
-        missing.push(`OAuth token file (${config.google.tokenFile}) - run "npm run auth"`);
-    }
-    if (missing.length) {
-        throw new Error(`Missing Google settings: ${missing.join(', ')}`);
     }
 }
